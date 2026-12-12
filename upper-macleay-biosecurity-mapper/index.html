@@ -1020,31 +1020,49 @@ function store(next){if(!storageOK){$('status').textContent='Saving blocked to p
 let map, pinLayer, temp, layers={}, pointErrors=new Set();
 function serviceError(k,layer){layer.on('tileerror',()=>{pointErrors.add(k);$('mapstatus').textContent='Map service did not return some tiles: '+[...pointErrors].map(x=>services[x][0]).join(', ')+'. An empty tile is not evidence. The logger still works.'});return layer}
 function arcLayer(k,ids){const Arc=L.TileLayer.extend({getTileUrl(c){const size=this.getTileSize(),nw=L.CRS.EPSG3857.project(map.unproject(c.scaleBy(size),c.z)),se=L.CRS.EPSG3857.project(map.unproject(c.add([1,1]).scaleBy(size),c.z));return services[k][1]+'/export?bbox='+[nw.x,se.y,se.x,nw.y].join(',')+'&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&layers=show:'+ids}});return serviceError(k,new Arc('',{opacity:k==='zoning'?.42:.8,attribution:'NSW Government',maxZoom:23}))}
-const basemaps=['imagery','topo','street'];let activeBase, baseTimer;
+const basemaps=['imagery','topo','street'];let activeBase, baseTimers=[], baseRace=new Set(), baseWinner=null,baseFailed=new Set();
 const basemapFallback={imagery:'topo',topo:'street'};
-function setBase(fallback=false){
- clearTimeout(baseTimer);
+function clearBaseTimers(){for(const t of baseTimers)clearTimeout(t);baseTimers=[];}
+function setBase(){
+ clearBaseTimers();baseWinner=null;baseRace.clear();baseFailed.clear();
  activeBase=$('base').value;
  for(const k of basemaps)if(map.hasLayer(layers[k]))map.removeLayer(layers[k]);
- const l=layers[activeBase];if(l)l.addTo(map).bringToBack();
- if(!fallback)$('mapstatus').textContent=activeBase==='none'?'Basemap turned off.':'Loading '+services[activeBase][0]+'…';
+ $('mapstatus').textContent=activeBase==='none'?'Basemap turned off.':'Loading '+services[activeBase][0]+'…';
+ if(activeBase!=='none')startBase(activeBase);
+}
+function startBase(k){
+ if(baseWinner||baseRace.has(k))return;
+ baseRace.add(k);
+ layers[k].addTo(map).bringToBack();
+}
+function tryBackup(k){
+ if(baseWinner||!baseRace.has(k))return;
+ const next=basemapFallback[k];
+ if(next&&!baseRace.has(next)){
+  $('mapstatus').textContent='Map tiles are slow. Also trying '+services[next][0]+'…';
+  startBase(next);
+ }else if(!next){
+  $('mapstatus').textContent=baseFailed.size===baseRace.size?'No basemap tiles loaded. Boundaries and field tools are still available.':'Map tiles are slow. Boundaries and field tools are available while they load.';
+ }
 }
 function useBaseEvents(k,layer){
- let tried=false, good=0, failed=0;
+ let good=0,failed=0;
  layer.on('loading',()=>{
-   tried=false;good=0;failed=0;clearTimeout(baseTimer);
-   baseTimer=setTimeout(()=>retry(false),3500);
+  good=0;failed=0;
+  if(!baseWinner)baseTimers.push(setTimeout(()=>tryBackup(k),3500));
  });
- function retry(finished){
-   if(tried||activeBase!==k||good||(!finished&&!layer.isLoading()))return;
-   tried=true;clearTimeout(baseTimer);
-   const next=basemapFallback[k];
-   if(next){$('mapstatus').textContent=services[k][0]+' is unavailable. Trying '+services[next][0]+'…';$('base').value=next;setBase(true)}
-   else $('mapstatus').textContent='No basemap tiles loaded. Check your connection. You can still enter coordinates and save observations.';
- }
- layer.on('tileload',()=>{good++;clearTimeout(baseTimer);if(activeBase===k&&good===1)$('mapstatus').textContent='Showing '+services[k][0]+'.'});
+ layer.on('tileload',()=>{
+  good++;if(!baseRace.has(k)||baseWinner)return;
+  baseWinner=k;activeBase=k;$('base').value=k;clearBaseTimers();
+  for(const other of baseRace)if(other!==k)layers[other].remove();
+  $('mapstatus').textContent='Showing '+services[k][0]+'.';
+ });
  layer.on('tileerror',()=>{failed++;});
- layer.on('load',()=>{if(!good&&failed)queueMicrotask(()=>retry(true))});
+ layer.on('load',()=>{if(!good&&failed)queueMicrotask(()=>{
+  if(!baseRace.has(k)||baseWinner)return;
+  baseFailed.add(k);tryBackup(k);
+  if(baseFailed.size===baseRace.size)$('mapstatus').textContent='No basemap tiles loaded. Boundaries and field tools are still available.';
+ });});
  return layer;
 }
 if(window.L){
