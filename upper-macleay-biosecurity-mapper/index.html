@@ -714,7 +714,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <main>
 <div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="pin-view"><label><input type="checkbox" id="show-all-observations"> Show all saved pins and areas</label><p id="map-filter-status" class="muted" role="status"></p></div><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Observation category / weed type</option><option value="tenure">Possible tenure</option></select><p id="active-pin-category" role="status"></p><ul id="legend-items"></ul><details id="full-pin-key"><summary>Full colour key</summary><ul id="full-pin-key-items"></ul></details></section></div>
 <section><h2>1. Upper river reaches</h2><div class="grid" id="reaches"></div></section>
-<section><h2>2. Map layers</h2><label>Base map<select id="base"><option value="imagery">NSW aerial imagery</option><option value="topo">NSW base map / roads</option><option value="street">OpenStreetMap (backup)</option><option value="none">None</option></select></label>
+<section><h2>2. Map layers</h2><label>Base map<select id="base"><option value="imagery">NSW aerial imagery</option><option value="topo" selected>NSW base map / roads</option><option value="street">OpenStreetMap (backup)</option><option value="none">None</option></select></label>
 <label><input type="checkbox" data-layer="cadastre" checked> Cadastre / Lot and Deposited Plan</label>
 <label><input type="checkbox" data-layer="zoning"> Land-use zoning</label>
 <label><input type="checkbox" id="area-councils" checked> Council boundaries and names</label>
@@ -1021,6 +1021,7 @@ let map, pinLayer, temp, layers={}, pointErrors=new Set();
 function serviceError(k,layer){layer.on('tileerror',()=>{pointErrors.add(k);$('mapstatus').textContent='Map service did not return some tiles: '+[...pointErrors].map(x=>services[x][0]).join(', ')+'. An empty tile is not evidence. The logger still works.'});return layer}
 function arcLayer(k,ids){const Arc=L.TileLayer.extend({getTileUrl(c){const size=this.getTileSize(),nw=L.CRS.EPSG3857.project(map.unproject(c.scaleBy(size),c.z)),se=L.CRS.EPSG3857.project(map.unproject(c.add([1,1]).scaleBy(size),c.z));return services[k][1]+'/export?bbox='+[nw.x,se.y,se.x,nw.y].join(',')+'&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&layers=show:'+ids}});return serviceError(k,new Arc('',{opacity:k==='zoning'?.42:.8,attribution:'NSW Government',maxZoom:23}))}
 const basemaps=['imagery','topo','street'];let activeBase, baseTimer;
+const basemapFallback={imagery:'topo',topo:'street'};
 function setBase(fallback=false){
  clearTimeout(baseTimer);
  activeBase=$('base').value;
@@ -1032,12 +1033,12 @@ function useBaseEvents(k,layer){
  let tried=false, good=0, failed=0;
  layer.on('loading',()=>{
    tried=false;good=0;failed=0;clearTimeout(baseTimer);
-   baseTimer=setTimeout(()=>retry(false),6500);
+   baseTimer=setTimeout(()=>retry(false),3500);
  });
  function retry(finished){
    if(tried||activeBase!==k||good||(!finished&&!layer.isLoading()))return;
    tried=true;clearTimeout(baseTimer);
-   const next=basemaps[basemaps.indexOf(k)+1];
+   const next=basemapFallback[k];
    if(next){$('mapstatus').textContent=services[k][0]+' is unavailable. Trying '+services[next][0]+'…';$('base').value=next;setBase(true)}
    else $('mapstatus').textContent='No basemap tiles loaded. Check your connection. You can still enter coordinates and save observations.';
  }
