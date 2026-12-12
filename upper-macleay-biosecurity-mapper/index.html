@@ -708,10 +708,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <li><strong>Mark a whole patch.</strong> Choose a category and tap Draw area. For Weeds, choose the weed type first. Tap around the outside of the patch to add corners. The map estimates the size as you draw. Tap Save area to close and colour the outline. Use Undo corner if you tap the wrong spot. Tap a saved area to see its size again. This is a map estimate, not a survey.</li>
 <li><strong>Add or take a photo.</strong> In Record a field observation, tap Add photos for a picture already on your phone, or Open camera and allow camera and location. Choose the observation category and, for Weeds, the weed type. Wait for “Location available”, then tap Take photo. The app saves the photo and drops its pin automatically. Without GPS it keeps the photo for a manual pin.</li>
 <li><strong>Set the pin.</strong> Tap Use GPS for pin under a photo to use its location, or tap the map yourself. If a photo has no GPS, the mapper will not guess where it was taken. If pins are on top of each other, stop dropping and tap one to see the nearby entries. For a manual observation, tell us what you saw and tap Save observation to this browser.</li>
+<li><strong>See your saved observations.</strong> The map and field log show the selected category. Turn on Show all saved pins and areas to see the rest. Exports always include all saved observations.</li>
 <li><strong>Keep a backup.</strong> In Field log, export JSON for your notes and photo coordinates. Download photos separately to keep the image files. Use Email field package to bundle the report, JSON and originals in one export. Before sharing, check which locations it reveals.</li>
 </ol></details></header>
 <main>
-<div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Observation category / weed type</option><option value="tenure">Possible tenure</option></select><p id="active-pin-category" role="status"></p><ul id="legend-items"></ul><details id="full-pin-key"><summary>Full colour key</summary><ul id="full-pin-key-items"></ul></details></section></div>
+<div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="pin-view"><label><input type="checkbox" id="show-all-observations"> Show all saved pins and areas</label><p id="map-filter-status" class="muted" role="status"></p></div><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Observation category / weed type</option><option value="tenure">Possible tenure</option></select><p id="active-pin-category" role="status"></p><ul id="legend-items"></ul><details id="full-pin-key"><summary>Full colour key</summary><ul id="full-pin-key-items"></ul></details></section></div>
 <section><h2>1. Upper river reaches</h2><div class="grid" id="reaches"></div></section>
 <section><h2>2. Map layers</h2><label>Base map<select id="base"><option value="imagery">NSW aerial imagery</option><option value="topo">NSW base map / roads</option><option value="street">OpenStreetMap (backup)</option><option value="none">None</option></select></label>
 <label><input type="checkbox" data-layer="cadastre" checked> Cadastre / Lot and Deposited Plan</label>
@@ -750,8 +751,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <div id="camera-box" hidden><label for="camera-species">Observation type for this photo</label><select id="camera-species"></select><p class="muted">The camera records where your phone is. If the plant is away from you, edit the pin to put it on the plant; the original photo GPS stays unchanged.</p><video id="camera-view" playsinline muted autoplay aria-label="Camera preview"></video><p id="camera-gps" class="muted" role="status"></p><div class="actions"><button type="button" id="camera-take" disabled>Take photo</button><button type="button" id="camera-close">Close camera</button></div></div>
 <p id="photo-status" role="status"></p><button type="button" id="quick-photo-result" hidden>Show saved photo pin</button><ul id="photo-pending"></ul></fieldset>
 <p id="edit-notice" class="muted" role="status"></p><div class="actions"><button class="primary" type="submit">Save observation to this browser</button><button type="button" id="edit-cancel" hidden>Cancel edit</button></div></form></section>
-<section><h2>4. Field log (<span id="count">0</span>)</h2><p class="muted">Stored on this device only. No automatic upload to GitHub or Muse. Export JSON to back up notes and photo GPS, and download each original photo separately. Do this before clearing browser data or switching devices. These are field notes, not verified records or a notice.</p>
-<p id="status" role="status"></p><ol id="log"></ol><div class="actions" id="log-pages" hidden><button type="button" id="log-prev">Newer pins</button><span id="log-range" role="status"></span><button type="button" id="log-next">Older pins</button></div><div class="actions"><button id="copy">Copy field notes</button><button id="export">Export JSON</button><button id="import">Import JSON</button></div><details id="email-export"><summary>Email field package</summary>
+<section><h2>4. Field log (<span id="count">0</span>)</h2><p class="muted">Stored on this device only. Exports include every saved observation, regardless of this view. No automatic upload to GitHub or Muse. Export JSON to back up notes and photo GPS, and download each original photo separately. Do this before clearing browser data or switching devices. These are field notes, not verified records or a notice.</p>
+<label><input type="checkbox" id="log-show-all-observations"> Show all saved pins and areas</label><p id="log-filter-status" class="muted" role="status"></p><p id="status" role="status"></p><ol id="log"></ol><div class="actions" id="log-pages" hidden><button type="button" id="log-prev">Newer pins</button><span id="log-range" role="status"></span><button type="button" id="log-next">Older pins</button></div><div class="actions"><button id="copy">Copy field notes</button><button id="export">Export JSON</button><button id="import">Import JSON</button></div><details id="email-export"><summary>Email field package</summary>
 <p>Make a PDF attachment with the field log, visible photos and GPS details. The unchanged originals and JSON are included inside the PDF. For separate Gmail attachments, use Share PDF + photos + JSON when offered.</p>
 <div class="actions"><button type="button" id="email-prepare">Prepare email attachments</button><button type="button" id="html-prepare">Prepare HTML backup</button></div>
 <p id="email-status" role="status"></p>
@@ -994,7 +995,7 @@ $('camera-take').onclick=async()=>{
     shotStatus('Photo kept, but the pin could not be saved. '+$('status').textContent);
    }else{
     drawPin(pin);logPage=0;renderLog();
-    const show=$('quick-photo-result');show.hidden=!map;show.onclick=()=>{stopDropping();map.setView([pin.lat,pin.lng],22,{animate:false});$('map').scrollIntoView({block:'center'})};
+    const show=$('quick-photo-result');show.hidden=!map;show.onclick=()=>{stopDropping();if(!observationVisible(pin))setShowAll(true);map.setView([pin.lat,pin.lng],22,{animate:false});$('map').scrollIntoView({block:'center'})};
     shotStatus('Saved '+species+' photo and GPS pin automatically · ±'+Math.round(photo.accuracyM)+' m. Ready for another photo.');
    }
   }else{
@@ -1182,7 +1183,7 @@ function drawArea(p){
 }
 
 const mapButtons={};
-function lastQuickPin(){return pins.findLast(p=>p.quick===true&&!p.photos?.length&&!p.vertices);}
+function lastQuickPin(){return pins.findLast(p=>observationVisible(p)&&p.quick===true&&!p.photos?.length&&!p.vertices);}
 function syncMapButtons(){
  const hasUndo=Boolean(lastQuickPin());
  $('quick-undo').disabled=!hasUndo;
@@ -1262,11 +1263,11 @@ $('quick-type').onchange=()=>{
  if(dropping){if(!allows(type,'pin'))stopDropping();else setDropMode(true);}
  if(areaDraft&&!allows(type,'area')){areaDraft=null;$('quick-status').textContent='This category uses pins only. Unsaved outline cancelled.';}
  areaUpdate();
- $('quick-camera').disabled=!allows(type,'pin');legend();
+ $('quick-camera').disabled=!allows(type,'pin');legend();logPage=0;render();syncMapButtons();
 };
 $('quick-start').onclick=()=>setDropMode(!dropping);
 function drawPin(p){
- if(!pinLayer)return;
+ if(!pinLayer||!observationVisible(p))return;
  if(p.vertices){drawArea(p);return;}
  const swatch=currentKey(p), node=element('div');
  node.append(element('strong',p.species),element('p',p.tenure),element('p',p.ref||''),element('p',p.notes||''));
@@ -1277,7 +1278,7 @@ function drawPin(p){
  marker.on('popupopen',()=>{
   node.querySelector('.nearby-pins')?.remove();
   const center=map.latLngToContainerPoint([p.lat,p.lng]);
-  const nearby=pins.map((v,i)=>({v,i})).filter(({v})=>!v.vertices&&map.latLngToContainerPoint([v.lat,v.lng]).distanceTo(center)<=30);
+  const nearby=pins.map((v,i)=>({v,i})).filter(({v})=>!v.vertices&&observationVisible(v)&&map.latLngToContainerPoint([v.lat,v.lng]).distanceTo(center)<=30);
   if(nearby.length<2)return;
   const wrap=element('div'),list=element('ol');wrap.className='nearby-pins';list.className='nearby-list';
   wrap.append(element('p',nearby.length+' pins at or near this spot. Choose one to edit.'));
@@ -1292,16 +1293,35 @@ function dropAt(lat,lng){
  $('quick-status').textContent='Saved '+p.species+' · '+pins.length+' total. Tap another spot or Stop dropping.';
 }
 $('quick-undo').onclick=undoDrop;
+function observationCategory(value){
+ const v=String(value||'').replace(/ \(Control Order\)| \(WoNS\)| \(Toxic\)$/g,'');
+ if(Object.hasOwn(fieldCategories,v))return v;
+ if(/^Unidentified weed$|^Multiple Priority Weeds$/i.test(v)||keys.species.some(([name])=>name===v))return 'Weeds';
+ return 'General field observation';
+}
+function observationVisible(p){
+ return $('show-all-observations').checked||observationCategory(p.species)===observationCategory($('quick-type').value);
+}
+function setShowAll(on){
+ $('show-all-observations').checked=$('log-show-all-observations').checked=on;
+ logPage=0;render();syncMapButtons();
+}
+for(const id of ['show-all-observations','log-show-all-observations'])$(id).onchange=e=>setShowAll(e.target.checked);
+
 function render(){if(pinLayer){pinLayer.clearLayers();for(const p of pins)drawPin(p)}renderLog()}
 function renderLog(){
- $('log').replaceChildren();$('count').textContent=pins.length;
- logPage=Math.min(logPage,Math.max(0,Math.ceil(pins.length/pageSize)-1));
- const top=pins.length-logPage*pageSize,bottom=Math.max(0,top-pageSize);
+ const visible=pins.filter(observationVisible),total=visible.length,cat=observationCategory($('quick-type').value);
+ const mode=$('show-all-observations').checked?'All categories':cat==='General field observation'?'General (no category)':cat;
+ const msg=mode+' · '+total+' of '+pins.length+' saved observations shown.';
+ for(const id of ['map-filter-status','log-filter-status'])if($(id).textContent!==msg)$(id).textContent=msg;
+ $('log').replaceChildren();$('count').textContent=total;
+ logPage=Math.min(logPage,Math.max(0,Math.ceil(total/pageSize)-1));
+ const top=total-logPage*pageSize,bottom=Math.max(0,top-pageSize);
  $('log').start=top;$('log').reversed=true;
- $('log-pages').hidden=pins.length<=pageSize;$('log-prev').disabled=logPage===0;$('log-next').disabled=bottom===0;
- $('log-range').textContent='Pins '+(bottom+1)+'–'+top+' of '+pins.length;
+ $('log-pages').hidden=total<=pageSize;$('log-prev').disabled=logPage===0;$('log-next').disabled=bottom===0;
+ $('log-range').textContent='Observations '+(bottom+1)+'–'+top+' of '+total;
  for(let i=top-1;i>=bottom;i--){
-  const p=pins[i],li=element('li'),swatch=currentKey(p),chip=dot(swatch,'swatch row-swatch');
+  const p=visible[i],li=element('li'),swatch=currentKey(p),chip=dot(swatch,'swatch row-swatch');
   li.append(chip,element('strong',p.species+(p.vertices?' · Area ('+p.vertices.length+' corners)':'')),element('p',p.tenure+' · '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)),element('p',[p.workstream,p.ref,p.notes,p.source,p.recorded].filter(Boolean).join('\n')));
   if(p.vertices)li.append(element('p',areaCaption(p.vertices)));
   const actions=element('div');actions.className='actions';
@@ -1346,7 +1366,7 @@ $('field').onsubmit=e=>{
  const old=editing;
  if(store(old?pins.map(row=>row===old?p:row):[...pins,p])){
   logPage=0;pendingPhotos.length=0;paintPending();shotStatus('');endEdit();
-  if(old)render();else{drawPin(p);renderLog()}syncMapButtons();$('status').textContent=old?'Pin updated locally.':'Field observation saved locally.';
+  if(old)render();else{drawPin(p);renderLog()}syncMapButtons();$('status').textContent=(old?'Observation updated locally.':'Field observation saved locally.')+(observationVisible(p)?'':' It is outside the selected category. Turn on Show all to see it.');
  }
 };
 
