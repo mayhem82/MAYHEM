@@ -738,11 +738,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <p id="edit-notice" class="muted" role="status"></p><div class="actions"><button class="primary" type="submit">Save observation to this browser</button><button type="button" id="edit-cancel" hidden>Cancel edit</button></div></form></section>
 <section><h2>4. Field log (<span id="count">0</span>)</h2><p class="muted">Stored on this device only. No automatic upload to GitHub or Muse. Export JSON to back up notes and photo GPS, and download each original photo separately. Do this before clearing browser data or switching devices. These are field notes, not verified records or a notice.</p>
 <p id="status" role="status"></p><ol id="log"></ol><div class="actions" id="log-pages" hidden><button type="button" id="log-prev">Newer pins</button><span id="log-range" role="status"></span><button type="button" id="log-next">Older pins</button></div><div class="actions"><button id="copy">Copy field notes</button><button id="export">Export JSON</button><button id="import">Import JSON</button></div><details id="email-export"><summary>Email field package</summary>
-<p>Bundle your field log and original photos in a readable file. It includes coordinates and notes, so check who you send it to.</p>
-<button type="button" id="email-prepare">Prepare package</button>
+<p>Make a PDF attachment with the field log, visible photos and GPS details. The unchanged originals and JSON are included inside the PDF. For separate Gmail attachments, use Share PDF + photos + JSON when offered.</p>
+<div class="actions"><button type="button" id="email-prepare">Prepare email attachments</button><button type="button" id="html-prepare">Prepare HTML backup</button></div>
 <p id="email-status" role="status"></p>
 <div id="email-ready" hidden><ol id="email-files"></ol>
-<p class="muted">On Android, tap Share / Email and choose Gmail or another mail app. Use Copy email address to paste your address into the To field, then review before sending. If file sharing is unavailable, download the part and attach it yourself.</p>
+<p class="muted">Choose Gmail from the share menu. Check the PDF or photo filenames appear in the draft before sending. If they do not, download the PDF and attach it from Downloads using Gmail’s paperclip.</p>
 <label for="email-recipient">Your email (optional, for a blank draft)</label><input id="email-recipient" type="email" autocomplete="email" placeholder="Your email address">
 <div class="actions"><button type="button" id="email-copy-address">Copy email address</button><button type="button" id="email-compose">Open addressed draft without attachment</button></div></div>
 </details>
@@ -1337,20 +1337,14 @@ function showEmailParts(files,missing){
  files.forEach((file,i)=>{
   const li=element('li'),actions=element('div'),big=file.size>mailLimit;
   actions.className='actions';li.append(element('strong','Part '+(i+1)+' of '+files.length+' · '+(file.size/1e6).toFixed(1)+' MB'+(big?' · Large attachment':'')+' '));
-  const shareData={title:'Upper Macleay field package'+(files.length>1?' · Part '+(i+1)+' of '+files.length:''),text:'Attached: Upper Macleay field observations, original photos and a JSON export. Open the attachment in your browser to view the report.',files:[file]};
-  let canShare=false;try{canShare=Boolean(navigator.share&&navigator.canShare?.(shareData));}catch{}
-  if(canShare)actions.append(photoBtn('Share / Email part '+(i+1),async()=>{
-   try{await navigator.share(shareData);$('email-status').textContent='Handed to the share menu. Check your email draft and send it there.'}
-   catch(e){if(e.name!=='AbortError')$('email-status').textContent='Could not share this file. Download it and attach it in your email app.';}
-  }));
   actions.append(photoBtn('Download part '+(i+1),()=>downloadFieldPackage(file)));
   if(big)li.append(element('p','This part contains a large original or log. If it exceeds your email limit, download it and share through your preferred private file service.'));
   li.append(actions);list.append(li);
  });
  $('email-status').textContent=files.length+' '+(files.length===1?'part is':'parts are')+' ready. Nothing has been emailed.'+(missing?' '+missing+' referenced '+(missing===1?'photo is':'photos are')+' missing on this device; listed in the report.':'');
 }
-$('email-prepare').onclick=async()=>{
- const button=$('email-prepare');button.disabled=true;$('email-ready').hidden=true;$('email-files').replaceChildren();
+$('html-prepare').onclick=async()=>{
+ const button=$('html-prepare');button.disabled=true;$('email-ready').hidden=true;$('email-files').replaceChildren();
  $('email-status').textContent='Reading the log and local photo files…';
  try{
   const reportId=new Date().toISOString(),rows=pins.map(extract),byId=new Map();
@@ -1381,6 +1375,148 @@ $('email-prepare').onclick=async()=>{
  }catch{$('email-status').textContent='Could not build the package. Your log and photos are unchanged. You can still export JSON and download photos separately.';}
  finally{button.disabled=false;}
 };
+let pdfLoader;
+function loadPdfLibrary(){
+ if(window.PDFLib)return Promise.resolve(window.PDFLib);
+ if(!pdfLoader)pdfLoader=new Promise((resolve,reject)=>{
+  const node=element('script');node.src=new URL('pdf-lib-1.17.1.js',location.href).href;
+  node.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(Error('PDF library did not load'));node.onerror=()=>reject(Error('PDF library unavailable'));document.head.append(node);
+ }).catch(e=>{pdfLoader=null;throw e});
+ return pdfLoader;
+}
+function photoFileType(blob){
+ const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','image/tiff':'tif'};
+ return allowed[blob.type]||null;
+}
+function originalAttachment(photo,blob,i){
+ const ext=photoFileType(blob),safe=String(photo.name||'photo').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,170)||'photo';
+ const name=String(i+1).padStart(3,'0')+'-'+(ext?safe.replace(/\.[^.]+$/,'')+'.'+ext:safe);
+ return new File([blob],name,{type:blob.type||'application/octet-stream'});
+}
+async function makeMailPdf(lib,rows,photos,group,part,total,partsById,json,when){
+ const {PDFDocument,StandardFonts,rgb}=lib, doc=await PDFDocument.create();
+ doc.setTitle('Upper Macleay field report');doc.setSubject('Field observations, location details and embedded originals');
+ doc.setCreationDate(new Date(when));doc.setModificationDate(new Date(when));
+ const body=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+ const glyphs=new Set(body.getCharacterSet()),green=rgb(.08,.29,.20),ink=rgb(.10,.15,.12),muted=rgb(.29,.35,.31);
+ const width=595,height=842,margin=42,max=width-2*margin;
+ let page,y;
+ const enc=t=>[...String(t??'').normalize('NFC').replace(/[\u00a0\u202f]/g,' ').replace(/[\u2010-\u2015]/g,'-')].map(c=>glyphs.has(c.codePointAt(0))||c==='\n'?c:'?').join('');
+ function newPage(){page=doc.addPage([width,height]);y=height-54;page.drawRectangle({x:margin,y:height-35,width:max,height:3,color:green});}
+ function text(t,{font=body,size=11,color=ink}={}){
+  const h=size+4;for(const paragraph of enc(t).split('\n')){
+   let line='';for(const ch of paragraph){
+    if(font.widthOfTextAtSize(line+ch,size)>max&&line){
+     const split=line.lastIndexOf(' ');
+     if(split>0){lineOut(line.slice(0,split));line=line.slice(split+1)+ch;}
+     else{lineOut(line);line=ch}
+    }else line+=ch;
+   }
+   lineOut(line);
+  }
+  function lineOut(line){if(y<54+h)newPage();if(line)page.drawText(line,{x:margin,y,font,size,color});y-=h;}
+ }
+ function label(k,v){if(v)text(k+': '+v);}
+ function section(t){if(y<125)newPage();y-=8;text(t,{font:bold,size:15,color:green});}
+ newPage();
+ text('UPPER MACLEAY | FIELD REPORT',{size:12,font:bold,color:green});y-=9;
+ text('Observation and photo package',{size:23,font:bold,color:green});y-=6;
+ text('Part '+part+' of '+total+'   |   '+rows.length+' observations   |   '+group.length+' original photo files',{font:bold});
+ label('Created in NSW time',formatFieldTime(when));
+ text('Exact locations are included. Field records are unverified. The original photos and complete JSON are also embedded as PDF file attachments.',{color:muted});y-=9;
+ for(const [i,p] of rows.entries()){
+  section((i+1)+'. '+p.species+(p.vertices?' - drawn area':' - point observation'));
+  label(p.vertices?'Area reference point':'Map coordinates',p.lat+', '+p.lng);
+  label('Possible tenure (not verified)',p.tenure);label('Recorded in NSW time',formatFieldTime(p.recorded));
+  label('Site / workstream',p.workstream);label('Lot, road or creek',p.ref);label('Source reference',p.source);label('Field notes',p.notes);
+  if(p.vertices)text(p.vertices.length+' drawn corners (not surveyed). Exact coordinates are in the JSON.',{color:muted});
+  for(const q of p.photos||[]){
+   const n=partsById.get(q.id);text('Photo: '+q.name+' | '+photoDescription(q)+' | '+(n===part?'Shown in this part':n?'Original in part '+n:'Original unavailable on this device'),{color:muted});
+  }
+ }
+ if(!rows.length)text('No saved observations. Unlinked photos are still included if stored on this device.',{color:muted});
+ for(const item of group){
+  const o=item.photo,preview=await makePreview(item.file);
+  // Keep a photo and its caption together on the same page.
+  if(y<400)newPage();
+  section(o.name);
+  text(o.kind?photoDescription(o):'Not linked to a saved observation',{color:muted});
+  label('Photo captured',formatFieldTime(o.capturedAt));label('Phone location recorded',formatFieldTime(o.locationAt));
+  if(preview){
+   const image=await doc.embedJpg(preview);const k=Math.min(max/image.width,260/image.height,1.35),w=image.width*k,h=image.height*k;
+   if(y<h+58)newPage();
+   page.drawImage(image,{x:margin,y:y-h,width:w,height:h});y-=h+15;
+  }else text('Preview not available. The unchanged original is included as an attached file.',{color:muted});
+  text('Original file: '+item.file.name,{size:9,color:muted});
+  await doc.attach(await item.file.arrayBuffer(),item.file.name,{mimeType:item.file.type,description:'Original photo including available metadata'});
+ }
+ await doc.attach(await json.arrayBuffer(),json.name,{mimeType:'application/json',description:'Complete field log and exact GPS and area coordinates'});
+ for(const [i,sheet] of doc.getPages().entries()){
+  sheet.drawLine({start:{x:margin,y:35},end:{x:width-margin,y:35},thickness:.6,color:green});
+  sheet.drawText('Upper Macleay field report   |   Part '+part+'   |   Page '+(i+1)+' of '+doc.getPageCount(),{x:margin,y:22,size:9,font:body,color:muted});
+ }
+ return new File([await doc.save()], 'upper-macleay-field-'+when.slice(0,19).replace(/:/g,'-')+'-part-'+part+'.pdf',{type:'application/pdf'});
+}
+function addFileShare(actions,files,label,part){
+ const shareData={files,title:'Upper Macleay field package - Part '+part,text:'Attached is my Upper Macleay field package. The PDF includes the readable report, visible photo previews where supported, and embedded files.'};
+ let can=false;try{can=Boolean(navigator.share&&navigator.canShare?.({files}));}catch{}
+ if(!can)return false;
+ actions.append(photoBtn(label,async()=>{
+  try{await navigator.share(shareData);$('email-status').textContent='Handed files to the share menu. In Gmail, check the attachment names are visible before pressing Send.';}
+  catch(e){if(e.name!=='AbortError')$('email-status').textContent='Your email app did not accept that share. Download the PDF and attach it in Gmail from Downloads.';}
+ }));
+ return true;
+}
+$('email-prepare').onclick=async()=>{
+ const button=$('email-prepare'),status=$('email-status'),list=$('email-files');
+ button.disabled=true;$('email-ready').hidden=true;list.replaceChildren();status.textContent='Reading the log and original photos…';
+ try{
+  const rows=pins.map(extract),at=new Date().toISOString(),photosById=new Map();
+  for(const photo of [...rows.flatMap(v=>v.photos||[]),...pendingPhotos])photosById.set(photo.id,photo);
+  const ids=await photoOp('readonly',s=>s.getAllKeys());
+  for(const id of ids)if(!photosById.has(id)){
+   const b=await photoOp('readonly',s=>s.get(id));if(b)photosById.set(id,{id,name:b.name||'Unlinked photo'});
+  }
+  if(!rows.length&&!photosById.size){status.textContent='No observations or photos to export yet.';return;}
+  const json=new File([JSON.stringify(rows,null,2)],'upper-macleay-weed-log.json',{type:'application/json'});
+  // Android's share sheet can restrict .json; the shared text attachment carries identical JSON bytes.
+  const shareJson=new File([json],json.name+'.txt',{type:'text/plain'});
+  const groups=[[]],partsById=new Map();let bytes=0,missing=0;
+  for(const [id,photo] of photosById){
+   const original=await photoOp('readonly',s=>s.get(id));if(!original){missing++;continue;}
+   if(groups.at(-1).length&&(bytes+original.size>8_500_000||groups.at(-1).length>=6)){groups.push([]);bytes=0;}
+   const file=originalAttachment(photo,original,partsById.size);
+   groups.at(-1).push({photo,file,shareable:Boolean(photoFileType(file))});partsById.set(id,groups.length);bytes+=original.size;
+  }
+  const lib=await loadPdfLibrary();const results=[];
+  for(const [i,group] of groups.entries()){
+   status.textContent='Building PDF '+(i+1)+' of '+groups.length+'…';
+   results.push(await makeMailPdf(lib,rows,[...photosById.values()],group,i+1,groups.length,partsById,json,at));
+  }
+  for(const [i,pdf] of results.entries()){
+   const part=i+1,group=groups[i],li=element('li'),actions=element('div');actions.className='actions';
+   li.append(element('strong','Part '+part+' of '+results.length+' · '+group.length+' photo originals · PDF '+(pdf.size/1e6).toFixed(1)+' MB'));
+   const photoFiles=group.filter(x=>x.shareable).map(x=>x.file);
+   const files=[pdf,shareJson,...photoFiles];
+   const optional=group.length-photoFiles.length;
+   if(photoFiles.length&&files.reduce((sum,f)=>sum+f.size,0)<20_000_000)addFileShare(actions,files,'Share PDF + '+photoFiles.length+' separate '+(photoFiles.length===1?'photo':'photos')+' + JSON',part);
+   if(pdf.size<20_000_000)addFileShare(actions,[pdf],'Share PDF attachment',part);
+   actions.append(photoBtn('Download PDF',()=>downloadFieldPackage(pdf)));li.append(actions);
+   if(optional)li.append(element('p',optional+' original '+(optional===1?'photo is':'photos are')+' in the PDF and available below. This format may not share directly from the browser.'));
+   if(pdf.size>=20_000_000)li.append(element('p','Large PDF. Download it first; your email app may need a private file link for this part.'));
+   const details=element('details'),names=element('ul');
+   details.append(element('summary','Download separate original files'));
+   const j=element('li');j.append(photoBtn('Download JSON',()=>downloadFieldPackage(json)));names.append(j);
+   for(const {photo,file} of group){const item=element('li');item.append(photoBtn('Download '+photo.name,()=>downloadFieldPackage(file)));names.append(item);}
+   details.append(names);li.append(details);list.append(li);
+  }
+  $('email-ready').hidden=false;
+  status.textContent=results.length+' PDF '+(results.length===1?'attachment is':'attachments are')+' ready. Nothing has been sent.'+
+    (missing?' '+missing+' referenced '+(missing===1?'original is':'originals are')+' not on this device; listed in the PDF.':'');
+ }catch(e){status.textContent='Could not build the PDF package. Your log and photos are unchanged. Try again or use the HTML backup below.';}
+ finally{button.disabled=false;}
+};
+
 const emailAddressField=$('email-recipient'),addressKey='upper-macleay-local-email-recipient';
 function loadEmailAddress(){try{
  emailAddressField.value=localStorage.getItem(addressKey)||'';
@@ -1392,7 +1528,7 @@ function loadEmailAddress(){try{
   if(address&&address.length<=254&&emailAddressField.validity.valid)localStorage.setItem(addressKey,address);
   else emailAddressField.value=previous;
   $('email-export').open=true;
-  $('email-status').textContent='Email address set for this browser. Prepare a package to continue.';
+  $('email-status').textContent='Email address set for this browser. Prepare email attachments to continue.';
  }
 }catch{}}
 loadEmailAddress();window.addEventListener('hashchange',loadEmailAddress);
@@ -1405,7 +1541,7 @@ $('email-copy-address').onclick=async()=>{
 $('email-compose').onclick=()=>{
  const to=$('email-recipient');if(to.value&&!to.reportValidity())return;
  const subject='Upper Macleay field package';
- const body='Attached is my Upper Macleay field package, containing the field log, photo details and original photos. Open the attachment in a browser to view it.';
+ const body='Attached is my Upper Macleay field package. Open the PDF to read the field report and see the photos.';
  $('email-status').textContent='Attach the downloaded part before sending. The draft does not include attachments automatically.';
  location.href='mailto:'+encodeURIComponent(to.value.trim()).replace(/%40/gi,'@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 };
