@@ -705,7 +705,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <header><div class="tag">MAYHEM / FIELD TOOL</div><h1>Upper Macleay Land &amp; Biosecurity Mapper</h1><p class="muted">Non-landowner corridors and field weed observations · Kempsey Shire upper catchment</p><details class="guide"><summary>How to use this map</summary><ol>
 <li><strong>Find your spot.</strong> Tap a river bookmark or move and zoom the map. Blue lines show council boundaries; white dashes show localities. Gold marks the Kempsey–Armidale boundary. Map lines do not give permission to enter.</li>
 <li><strong>Drop pins quickly.</strong> Choose a pin type above the map, tap Drop pins, then tap each spot. Each tap saves a pin, even right next to another. Use +, −, or Close-up for fine placement; zooming in past the imagery limit enlarges the same picture. Tap Stop dropping when finished. Use Undo drop on the map to fix the last tap without stopping. To remove an older pin, finish dropping, tap the pin and choose Remove pin. Use Edit pin to add details or photos later.</li>
-<li><strong>Mark a whole patch.</strong> Choose the weed type and tap Draw area. Tap around the outside of the patch to add corners. Tap Save area to close and colour the outline. Use Undo corner if you tap the wrong spot.</li>
+<li><strong>Mark a whole patch.</strong> Choose the weed type and tap Draw area. Tap around the outside of the patch to add corners. The map estimates the size as you draw. Tap Save area to close and colour the outline. Use Undo corner if you tap the wrong spot. Tap a saved area to see its size again. This is a map estimate, not a survey.</li>
 <li><strong>Add or take a photo.</strong> In Record a field observation, tap Add photos for a picture already on your phone, or Open camera and allow camera and location. Choose the weed type, wait for “Location available”, then tap Take photo. The app saves the photo and drops its pin automatically. Without GPS it keeps the photo for a manual pin.</li>
 <li><strong>Set the pin.</strong> Tap Use GPS for pin under a photo to use its location, or tap the map yourself. If a photo has no GPS, the mapper will not guess where it was taken. If pins are on top of each other, stop dropping and tap one to see the nearby entries. For a manual observation, tell us what you saw and tap Save observation to this browser.</li>
 <li><strong>Keep a backup.</strong> In Field log, export JSON for your notes and photo coordinates. Download photos separately to keep the image files. Use Email field package to bundle the report, JSON and originals in one export. Before sharing, check which locations it reveals.</li>
@@ -1077,6 +1077,37 @@ function validOutline(a){
  for(let i=0;i<a.length;i++){const [y,x]=a[i], [Y,X]=a[(i+1)%a.length];sum+=(x-lng)*(Y-lat)-(X-lng)*(y-lat);}
  return Math.abs(sum)>1e-16;
 }
+// Ground-plan estimate: WGS84 local metres at the outline's mean latitude.
+function measuredAreaM2(vertices){
+ if(!validOutline(vertices))return null;
+ const rad=Math.PI/180, a=6378137, e2=0.00669437999014;
+ const [lat0,lng0]=vertices[0], phi=vertices.reduce((s,v)=>s+v[0],0)/vertices.length*rad;
+ const w=Math.sqrt(1-e2*Math.sin(phi)**2), dy=a*(1-e2)/w**3*rad, dx=a*Math.cos(phi)/w*rad;
+ const coords=vertices.map(([lat,lng])=>[(((lng-lng0+540)%360)-180)*dx,(lat-lat0)*dy])
+  .filter((p,i,all)=>!i||p[0]!==all[i-1][0]||p[1]!==all[i-1][1]);
+ if(coords.length>1&&coords[0].every((x,i)=>x===coords.at(-1)[i]))coords.pop();
+ const orient=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+ const on=(p,q,r)=>r.every((x,i)=>x>=Math.min(p[i],q[i])&&x<=Math.max(p[i],q[i]));
+ let doubled=0;
+ for(let i=0,n=coords.length;i<n;i++){
+  const p=coords[i],q=coords[(i+1)%n];
+  doubled+=p[0]*q[1]-q[0]*p[1];
+  for(let j=i+2;j<n;j++){
+   if(i===0&&j===n-1)continue;
+   const r=coords[j],s=coords[(j+1)%n], u=orient(p,q,r),v=orient(p,q,s),x=orient(r,s,p),y=orient(r,s,q);
+   if((u*v<0&&x*y<0)||(!u&&on(p,q,r))||(!v&&on(p,q,s))||(!x&&on(r,s,p))||(!y&&on(r,s,q)))return null;
+  }
+ }
+ const size=Math.abs(doubled)/2;
+ return size>0&&Number.isFinite(size)?Number(size.toPrecision(2)):null;
+}
+const areaNumber=new Intl.NumberFormat('en-AU',{maximumSignificantDigits:2});
+function areaCaption(vertices){
+ const m2=measuredAreaM2(vertices);
+ if(m2===null)return 'Size unavailable: use a single outline with no crossing edges.';
+ if(m2<1)return 'About '+areaNumber.format(m2)+' m²';
+ return m2>=10000?'About '+areaNumber.format(m2/10000)+' ha':'About '+areaNumber.format(m2)+' m²';
+}
 function areaUpdate(){
  const active=areaDraft!==null;
  $('map').classList.toggle('drawing-area',active);$('area-tools').hidden=!active;
@@ -1085,7 +1116,7 @@ function areaUpdate(){
  if(areaPreview){areaPreview.remove();areaPreview=null;}
  if(!active)return;
  const n=areaDraft.length,species=$('quick-type').value, color=currentKey({species,tenure:'Unknown / not verified'})[1];
- $('area-hint').textContent=n+' '+(n===1?'corner':'corners')+' · '+species+(n<3?' · Tap at least three corners around the patch.':' · Save area when the outline is ready.');
+ $('area-hint').textContent=n+' '+(n===1?'corner':'corners')+' · '+species+(n<3?' · Tap at least three corners around the patch.':validOutline(areaDraft)?' · '+areaCaption(areaDraft):' · Add a corner to enclose a patch.');
  const style={className:'area-draft-line',color,dashArray:'6 4',weight:2,fillOpacity:.16,interactive:false};
  if(n===1)areaPreview=L.circleMarker(areaDraft[0],{...style,radius:4}).addTo(map);
  if(n===2)areaPreview=L.polyline(areaDraft,style).addTo(map);
@@ -1103,11 +1134,11 @@ $('area-save').onclick=()=>{
  if(!validOutline(areaDraft))return;
  const center=L.latLngBounds(areaDraft).getCenter(),p={lat:center.lat,lng:center.lng,species:$('quick-type').value,tenure:'Unknown / not verified',recorded:new Date().toISOString(),vertices:areaDraft};
  if(!store([...pins,p])){$('area-hint').textContent='Area not saved. '+$('status').textContent;return;}
- areaDraft=null;areaUpdate();drawPin(p);logPage=0;renderLog();$('quick-status').textContent='Saved '+p.species+' area. The outline and corners are included in JSON export.';
+ areaDraft=null;areaUpdate();drawPin(p);logPage=0;renderLog();$('quick-status').textContent='Saved '+p.species+' area. '+areaCaption(p.vertices);
 };
 function drawArea(p){
  const [,color]=currentKey(p), node=element('div');
- node.append(element('strong',p.species+' area'),element('p',p.vertices.length+' corners · Field outline, not surveyed'));
+ node.append(element('strong',p.species+' area'),element('p',areaCaption(p.vertices)),element('p',p.vertices.length+' corners · Map estimate, not surveyed'));
  if(p.notes)node.append(element('p',p.notes));
  node.append(photoBtn('Edit area details',()=>beginEdit(p)),removeControl(p));
  L.polygon(p.vertices,{className:'saved-area-shape',color,weight:2,fillOpacity:.23,bubblingMouseEvents:false}).addTo(pinLayer).bindPopup(node);
@@ -1220,6 +1251,7 @@ function renderLog(){
  for(let i=top-1;i>=bottom;i--){
   const p=pins[i],li=element('li'),swatch=currentKey(p),chip=dot(swatch,'swatch row-swatch');
   li.append(chip,element('strong',p.species+(p.vertices?' · Area ('+p.vertices.length+' corners)':'')),element('p',p.tenure+' · '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)),element('p',[p.workstream,p.ref,p.notes,p.source,p.recorded].filter(Boolean).join('\n')));
+  if(p.vertices)li.append(element('p',areaCaption(p.vertices)));
   const actions=element('div');actions.className='actions';
   if(map)actions.append(photoBtn(p.vertices?'Show area':'Show pin',()=>{stopDropping();if(p.vertices)map.fitBounds(L.latLngBounds(p.vertices),{padding:[20,20],maxZoom:23});else map.setView([p.lat,p.lng],16);$('map').scrollIntoView({block:'nearest'})}));
   actions.append(photoBtn(p.vertices?'Edit area details':'Edit pin',()=>beginEdit(p)));
@@ -1264,9 +1296,9 @@ $('field').onsubmit=e=>{
  }
 };
 
-function extract(p){return {lat:p.lat,lng:p.lng,tenure:p.tenure||'Unknown / not verified',species:p.species,ref:p.ref||'',notes:p.notes||'',source:p.source||'',workstream:p.workstream||'',recorded:p.recorded||'',...(p.quick?{quick:true}:{}),...(p.vertices?{vertices:p.vertices.map(([lat,lng])=>[lat,lng])}:{}),...(p.photos?.length?{photos:p.photos.map(cleanPhoto)}:{})}}
+function extract(p){return {lat:p.lat,lng:p.lng,tenure:p.tenure||'Unknown / not verified',species:p.species,ref:p.ref||'',notes:p.notes||'',source:p.source||'',workstream:p.workstream||'',recorded:p.recorded||'',...(p.quick?{quick:true}:{}),...(p.vertices?{vertices:p.vertices.map(([lat,lng])=>[lat,lng]),approximateAreaM2:measuredAreaM2(p.vertices)}:{}),...(p.photos?.length?{photos:p.photos.map(cleanPhoto)}:{})}}
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(pins.map(extract),null,2)],{type:'application/json'}));const a=element('a');a.href=url;a.download='upper-macleay-weed-log.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('copy').onclick=async()=>{if(!pins.length){$('status').textContent='No observations to copy.';return}const txt='Upper Macleay — Unverified field observations\n\n'+pins.map((p,i)=>(i+1)+'. '+p.species+(p.vertices?' · Area ('+p.vertices.length+' corners; outline in JSON)':'')+' | Possible tenure: '+p.tenure+' | '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'\n'+[p.recorded,p.workstream,p.ref,p.source,p.notes,...(p.photos||[]).map(x=>x.name+' — '+photoDescription(x))].filter(Boolean).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);$('status').textContent='Copied. Review before sharing.';$('copied').hidden=true}catch{$('copied').hidden=false;$('copied').value=txt;$('copied').focus();$('copied').select();$('status').textContent='Clipboard access unavailable. Copy from the selected text.'}};
+$('copy').onclick=async()=>{if(!pins.length){$('status').textContent='No observations to copy.';return}const txt='Upper Macleay — Unverified field observations\n\n'+pins.map((p,i)=>(i+1)+'. '+p.species+(p.vertices?' · Area ('+areaCaption(p.vertices)+'; outline in JSON)':'')+' | Possible tenure: '+p.tenure+' | '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'\n'+[p.recorded,p.workstream,p.ref,p.source,p.notes,...(p.photos||[]).map(x=>x.name+' — '+photoDescription(x))].filter(Boolean).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);$('status').textContent='Copied. Review before sharing.';$('copied').hidden=true}catch{$('copied').hidden=false;$('copied').value=txt;$('copied').focus();$('copied').select();$('status').textContent='Clipboard access unavailable. Copy from the selected text.'}};
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>5e6)throw Error();const data=JSON.parse(await f.text());if(!Array.isArray(data)||data.some(p=>!valid(p)))throw Error();const seen=new Set(pins.map(p=>JSON.stringify(extract(p))));const fresh=data.map(extract).filter(p=>{const k=JSON.stringify(p);if(seen.has(k))return false;seen.add(k);return true});if(store([...pins,...fresh])){render();$('status').textContent=fresh.length+' observations imported. Existing rows preserved.'}}catch{$('status').textContent='Invalid field log. Nothing was imported.'}finally{e.target.value=''}};
 // The emailed field package is a script-free, self-contained HTML report. Its
@@ -1312,7 +1344,7 @@ function makeReport(rows,photos,partById,group,part,total,reportId,jsonData){
   return '<li>'+caption+'<br>'+(n?'Original in part '+n+' of '+total:'Original unavailable on the exporting device')+'</li>';
  }
  const items=rows.map((p,i)=>'<article><h2>'+(i+1)+'. '+esc(p.species)+(p.vertices?' · Drawn area':' · Pin')+'</h2><dl>'+
-  fieldDetail(p.vertices?'Area reference point':'Map coordinates',p.lat+', '+p.lng)+fieldDetail('Possible tenure (not verified)',p.tenure)+
+  fieldDetail(p.vertices?'Area reference point':'Map coordinates',p.lat+', '+p.lng)+fieldDetail('Possible tenure (not verified)',p.tenure)+(p.vertices?fieldDetail('Area estimate (not surveyed)',areaCaption(p.vertices)):'')+
   fieldDetail('Recorded in NSW time',formatFieldTime(p.recorded))+fieldDetail('Site / workstream',p.workstream)+fieldDetail('Lot, road or creek',p.ref)+
   fieldDetail('Source or photo reference',p.source)+fieldDetail('Field notes',p.notes)+'</dl>'+
   (p.vertices?'<details><summary>'+p.vertices.length+' outline corners (field sketch, not surveyed)</summary><ol>'+p.vertices.map(v=>'<li>'+esc(v.join(', '))+'</li>').join('')+'</ol></details>':'')+
@@ -1429,7 +1461,7 @@ async function makeMailPdf(lib,rows,photos,group,part,total,partsById,json,when)
   label(p.vertices?'Area reference point':'Map coordinates',p.lat+', '+p.lng);
   label('Possible tenure (not verified)',p.tenure);label('Recorded in NSW time',formatFieldTime(p.recorded));
   label('Site / workstream',p.workstream);label('Lot, road or creek',p.ref);label('Source reference',p.source);label('Field notes',p.notes);
-  if(p.vertices)text(p.vertices.length+' drawn corners (not surveyed). Exact coordinates are in the JSON.',{color:muted});
+  if(p.vertices){label('Area estimate (not surveyed)',areaCaption(p.vertices));text(p.vertices.length+' drawn corners. Exact coordinates are in the JSON.',{color:muted});}
   for(const q of p.photos||[]){
    const n=partsById.get(q.id);text('Photo: '+q.name+' | '+photoDescription(q)+' | '+(n===part?'Shown in this part':n?'Original in part '+n:'Original unavailable on this device'),{color:muted});
   }
