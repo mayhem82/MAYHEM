@@ -664,7 +664,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
-#email-ready[hidden],#area-tools[hidden]{display:none}#map.dropping path.saved-area-shape,#map.drawing-area path.saved-area-shape,.drawing-area .field-dot.leaflet-interactive{pointer-events:none}#map.drawing-area{cursor:crosshair}#zoom-tools{display:flex;align-items:center;gap:.45rem;margin:.45rem 0;flex-wrap:wrap}#zoom-tools button{min-height:44px;min-width:44px}#zoom-level{flex:1;min-width:110px}.dropping .field-dot.leaflet-interactive{pointer-events:none}.nearby-list{list-style:none;padding:0;max-height:180px;overflow-y:auto}.nearby-list li{margin:.35rem 0}.nearby-list button{background:#263e34;color:white;border:none;min-height:38px;width:100%;text-align:left}.photos [hidden],#quick-photo-result[hidden]{display:none}#quick-controls{margin:0 0 .45rem;padding:.65rem;border:1px solid #485568;border-radius:.55rem}#quick-controls .actions,#log-pages{flex-wrap:wrap}#log-pages[hidden],#edit-cancel[hidden]{display:none}#quick-controls button,#log-pages button{min-height:44px}#quick-status{margin:.4rem 0 0}#map.dropping,.dropping .leaflet-interactive{cursor:crosshair}.guide{margin-top:.7rem;max-width:48rem}.guide summary{cursor:pointer;font-weight:700;padding:.45rem 0}.guide ol{padding-left:1.55rem;margin:.25rem 0 .75rem}.guide li{margin:.45rem 0}.photos{border:1px solid #485568;border-radius:.6rem;margin:.85rem 0;padding:.7rem;min-width:0}.photos legend{font-weight:700}.photos p,#log .photos-list p{overflow-wrap:anywhere}.photos ul,.photos-list{list-style:none;padding:0;margin:.4rem 0}.photos li,.photos-list li{padding:.45rem;margin:.3rem 0;border:1px solid #485568;border-radius:.35rem;overflow-wrap:anywhere}#camera-view{display:block;width:100%;max-height:55vh;background:#10151b;margin-top:.6rem}#camera-box[hidden]{display:none}.photos .actions,.photos-list .actions{flex-wrap:wrap}
+#map .map-undo-control{background:#14291f;color:white;padding:.36rem;border-radius:.55rem;box-shadow:0 2px 5px #0006;max-width:min(88vw,290px)}#map .map-undo-control[hidden],#map .map-undo-control button[hidden],.remove-control [hidden]{display:none}.map-undo-control button{min-height:42px;padding:.35rem .55rem;margin:.12rem;font-size:12px}.map-undo-control p{font-size:11px;margin:.08rem .3rem}.map-undo-control p:empty{display:none}.remove-control button{width:auto;min-height:38px;font-size:12px}.remove-confirm p{margin:.25rem 0}.remove-confirm button{margin-right:.22rem}.leaflet-popup-content .remove-control button{background:#263e34;color:white}#email-ready[hidden],#area-tools[hidden]{display:none}#map.dropping path.saved-area-shape,#map.drawing-area path.saved-area-shape,.drawing-area .field-dot.leaflet-interactive{pointer-events:none}#map.drawing-area{cursor:crosshair}#zoom-tools{display:flex;align-items:center;gap:.45rem;margin:.45rem 0;flex-wrap:wrap}#zoom-tools button{min-height:44px;min-width:44px}#zoom-level{flex:1;min-width:110px}.dropping .field-dot.leaflet-interactive{pointer-events:none}.nearby-list{list-style:none;padding:0;max-height:180px;overflow-y:auto}.nearby-list li{margin:.35rem 0}.nearby-list button{background:#263e34;color:white;border:none;min-height:38px;width:100%;text-align:left}.photos [hidden],#quick-photo-result[hidden]{display:none}#quick-controls{margin:0 0 .45rem;padding:.65rem;border:1px solid #485568;border-radius:.55rem}#quick-controls .actions,#log-pages{flex-wrap:wrap}#log-pages[hidden],#edit-cancel[hidden]{display:none}#quick-controls button,#log-pages button{min-height:44px}#quick-status{margin:.4rem 0 0}#map.dropping,.dropping .leaflet-interactive{cursor:crosshair}.guide{margin-top:.7rem;max-width:48rem}.guide summary{cursor:pointer;font-weight:700;padding:.45rem 0}.guide ol{padding-left:1.55rem;margin:.25rem 0 .75rem}.guide li{margin:.45rem 0}.photos{border:1px solid #485568;border-radius:.6rem;margin:.85rem 0;padding:.7rem;min-width:0}.photos legend{font-weight:700}.photos p,#log .photos-list p{overflow-wrap:anywhere}.photos ul,.photos-list{list-style:none;padding:0;margin:.4rem 0}.photos li,.photos-list li{padding:.45rem;margin:.3rem 0;border:1px solid #485568;border-radius:.35rem;overflow-wrap:anywhere}#camera-view{display:block;width:100%;max-height:55vh;background:#10151b;margin-top:.6rem}#camera-box[hidden]{display:none}.photos .actions,.photos-list .actions{flex-wrap:wrap}
 #email-export{border:1px solid #485568;border-radius:.45rem;margin-top:1rem;padding:.65rem}#email-export summary{cursor:pointer;font-weight:700;padding:.45rem 0}#email-export li{margin:.5rem 0}#email-export input{display:block;margin:.3rem 0 .55rem}
 </style>
 <style>
@@ -704,7 +704,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <body>
 <header><div class="tag">MAYHEM / FIELD TOOL</div><h1>Upper Macleay Land &amp; Biosecurity Mapper</h1><p class="muted">Non-landowner corridors and field weed observations · Kempsey Shire upper catchment</p><details class="guide"><summary>How to use this map</summary><ol>
 <li><strong>Find your spot.</strong> Tap a river bookmark or move and zoom the map. Blue lines show council boundaries; white dashes show localities. Gold marks the Kempsey–Armidale boundary. Map lines do not give permission to enter.</li>
-<li><strong>Drop pins quickly.</strong> Choose a pin type above the map, tap Drop pins, then tap each spot. Each tap saves a pin, even right next to another. Use +, −, or Close-up for fine placement; zooming in past the imagery limit enlarges the same picture. Tap Stop dropping when finished. Use Edit pin in the Field log to add details or photos later.</li>
+<li><strong>Drop pins quickly.</strong> Choose a pin type above the map, tap Drop pins, then tap each spot. Each tap saves a pin, even right next to another. Use +, −, or Close-up for fine placement; zooming in past the imagery limit enlarges the same picture. Tap Stop dropping when finished. Use Undo drop on the map to fix the last tap without stopping. To remove an older pin, finish dropping, tap the pin and choose Remove pin. Use Edit pin to add details or photos later.</li>
 <li><strong>Mark a whole patch.</strong> Choose the weed type and tap Draw area. Tap around the outside of the patch to add corners. Tap Save area to close and colour the outline. Use Undo corner if you tap the wrong spot.</li>
 <li><strong>Add or take a photo.</strong> In Record a field observation, tap Add photos for a picture already on your phone, or Open camera and allow camera and location. Choose the weed type, wait for “Location available”, then tap Take photo. The app saves the photo and drops its pin automatically. Without GPS it keeps the photo for a manual pin.</li>
 <li><strong>Set the pin.</strong> Tap Use GPS for pin under a photo to use its location, or tap the map yourself. If a photo has no GPS, the mapper will not guess where it was taken. If pins are on top of each other, stop dropping and tap one to see the nearby entries. For a manual observation, tell us what you saw and tap Save observation to this browser.</li>
@@ -971,7 +971,7 @@ $('camera-take').onclick=async()=>{
 
 let pins=[], storageOK=true;
 try{const raw=JSON.parse(localStorage.getItem(key)||localStorage.getItem('case49_pins')||'[]');if(!Array.isArray(raw)||raw.some(p=>!valid(p)))throw Error();pins=raw}catch{$('status').textContent='Existing storage could not be read. Nothing has been overwritten.';storageOK=false}
-function valid(p){return p && Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lng)&&Math.abs(p.lng)<=180&&typeof p.species==='string'&&p.species.length>0&&(p.photos===undefined||(Array.isArray(p.photos)&&p.photos.length<=10&&p.photos.every(cleanPhoto)))&&(p.vertices===undefined||validOutline(p.vertices))&&['species','tenure','ref','notes','source','workstream','recorded'].every(k=>p[k]===undefined||(typeof p[k]==='string'&&p[k].length<=10000))}
+function valid(p){return p && Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lng)&&Math.abs(p.lng)<=180&&typeof p.species==='string'&&p.species.length>0&&(p.photos===undefined||(Array.isArray(p.photos)&&p.photos.length<=10&&p.photos.every(cleanPhoto)))&&(p.quick===undefined||p.quick===true)&&(p.vertices===undefined||validOutline(p.vertices))&&['species','tenure','ref','notes','source','workstream','recorded'].every(k=>p[k]===undefined||(typeof p[k]==='string'&&p[k].length<=10000))}
 function store(next){if(!storageOK){$('status').textContent='Saving blocked to protect unreadable browser data.';return false}try{localStorage.setItem(key,JSON.stringify(next));pins=next;return true}catch{$('status').textContent='Could not save to this browser. The previous log is unchanged.';return false}}
 let map, pinLayer, temp, layers={}, pointErrors=new Set();
 function serviceError(k,layer){layer.on('tileerror',()=>{pointErrors.add(k);$('mapstatus').textContent='Map service did not return some tiles: '+[...pointErrors].map(x=>services[x][0]).join(', ')+'. An empty tile is not evidence. The logger still works.'});return layer}
@@ -1066,8 +1066,8 @@ async function installAreaLayers(){
  }catch(e){status.textContent='Local boundary data could not load. The basemap and observation log still work.'}
 }
 
-function select(lat,lng){$('lat').value=lat.toFixed(6);$('lng').value=lng.toFixed(6);$('coord').textContent='Selected: '+lat.toFixed(6)+', '+lng.toFixed(6);if(map){if(temp)temp.remove();temp=L.circleMarker([lat,lng],{radius:7,color:'#ffdc9f',fillOpacity:.85}).addTo(map)}}
-let dropping=false, lastDrop=null, editing=null, logPage=0;
+function select(lat,lng){$('lat').value=lat.toFixed(6);$('lng').value=lng.toFixed(6);$('coord').textContent='Selected: '+lat.toFixed(6)+', '+lng.toFixed(6);if(map){if(temp)temp.remove();temp=L.circleMarker([lat,lng],{radius:7,color:'#ffdc9f',fillOpacity:.85,interactive:false}).addTo(map)}syncMapButtons()}
+let dropping=false, editing=null, logPage=0;
 let areaDraft=null, areaPreview=null;
 const areaButtons=['area-draw','area-undo','area-save','area-cancel'];
 function validOutline(a){
@@ -1109,8 +1109,58 @@ function drawArea(p){
  const [,color]=currentKey(p), node=element('div');
  node.append(element('strong',p.species+' area'),element('p',p.vertices.length+' corners · Field outline, not surveyed'));
  if(p.notes)node.append(element('p',p.notes));
- node.append(photoBtn('Edit area details',()=>beginEdit(p)));
+ node.append(photoBtn('Edit area details',()=>beginEdit(p)),removeControl(p));
  L.polygon(p.vertices,{className:'saved-area-shape',color,weight:2,fillOpacity:.23,bubblingMouseEvents:false}).addTo(pinLayer).bindPopup(node);
+}
+
+const mapButtons={};
+function lastQuickPin(){return pins.findLast(p=>p.quick===true&&!p.photos?.length&&!p.vertices);}
+function syncMapButtons(){
+ const hasUndo=Boolean(lastQuickPin());
+ $('quick-undo').disabled=!hasUndo;
+ if(!mapButtons.wrap)return;
+ mapButtons.undo.disabled=!hasUndo;mapButtons.done.hidden=!dropping;mapButtons.clear.hidden=dropping||!temp||Boolean(editing?.vertices);
+ mapButtons.wrap.hidden=!dropping&&!hasUndo&&!temp;
+}
+function showMapMessage(message){if(mapButtons.status)mapButtons.status.textContent=message;}
+function setupMapButtons(){
+ if(!map)return;
+ const control=L.control({position:'bottomright'});
+ control.onAdd=()=>{
+  const wrap=element('div');wrap.className='map-undo-control';mapButtons.wrap=wrap;
+  mapButtons.status=element('p');mapButtons.status.setAttribute('role','status');
+  mapButtons.undo=photoBtn('Undo drop',undoDrop);mapButtons.done=photoBtn('Finish dropping',stopDropping);
+  mapButtons.clear=photoBtn('Clear selection',()=>{if(temp){temp.remove();temp=null;}$('lat').value='';$('lng').value='';$('coord').textContent='Tap the map or enter coordinates below.';syncMapButtons();});
+  wrap.append(mapButtons.undo,mapButtons.done,mapButtons.clear,mapButtons.status);
+  L.DomEvent.disableClickPropagation(wrap);L.DomEvent.disableScrollPropagation(wrap);return wrap;
+ };
+ control.addTo(map);syncMapButtons();
+}
+function undoDrop(){
+ const p=lastQuickPin();if(!p)return;
+ if(!store(pins.filter(row=>row!==p))){showMapMessage('Could not undo the drop.');return;}
+ if(editing===p)endEdit();
+ render();syncMapButtons();showMapMessage('Last drop removed.');
+ $('quick-status').textContent=dropping?'Last drop removed. Tap another spot to keep going.':'Last drop removed.';
+}
+function removeControl(p,label){
+ const wrap=element('div');wrap.className='remove-control';
+ const noun=p.vertices?'area':'pin';
+ const first=photoBtn(label||'Remove '+noun,()=>{
+  first.hidden=true;confirmBox.hidden=false;yes.focus();
+ });
+ const confirmBox=element('div');confirmBox.className='remove-confirm';confirmBox.hidden=true;
+ const msg=element('p','Remove this '+p.species+' '+noun+(p.photos?.length?' and its attached photos?':'?'));
+ const yes=photoBtn('Yes, remove',()=>{
+  if(!pins.includes(p))return;
+  if(!store(pins.filter(row=>row!==p))){msg.textContent='Could not remove this '+noun+'. The log is unchanged.';return;}
+  if(p===editing)endEdit();
+  render();syncMapButtons();showMapMessage('Saved '+noun+' removed.');
+  $('status').textContent='Saved '+noun+' removed.';
+  for(const photo of p.photos||[])if(!pins.some(row=>row.photos?.some(other=>other.id===photo.id)))photoOp('readwrite',s=>s.delete(photo.id)).catch(()=>{$('status').textContent='Observation removed, but attached photo storage could not be cleared.'});
+ });
+ const no=photoBtn('Cancel removal',()=>{confirmBox.hidden=true;first.hidden=false;first.focus()});
+ confirmBox.append(msg,yes,no);wrap.append(first,confirmBox);return wrap;
 }
 
 const pageSize=30, fieldBtn=$('field').querySelector('[type=submit]');
@@ -1126,6 +1176,7 @@ $('quick-start').disabled=!map;
 function setDropMode(on){
  dropping=on;$('map').classList.toggle('dropping',on);
  $('quick-start').setAttribute('aria-pressed',String(on));$('quick-start').textContent=on?'Stop dropping':'Drop pins';
+ syncMapButtons();showMapMessage('');
  $('quick-status').textContent=on?'Tap the map to save a '+$('quick-type').value+' pin. Keep tapping to add more.':'Pin dropping is off. Use Drop pins to start again.';
 }
 function stopDropping(){if(dropping)setDropMode(false)}
@@ -1138,7 +1189,7 @@ function drawPin(p){
  node.append(element('strong',p.species),element('p',p.tenure),element('p',p.ref||''),element('p',p.notes||''));
  const photo=p.photos?.find(q=>q.kind==='device');
  if(photo)node.append(element('p','Phone GPS ±'+Math.round(photo.accuracyM)+' m'));
- const edit=element('button','Edit pin');edit.onclick=()=>beginEdit(p);node.append(edit);
+ const edit=element('button','Edit pin');edit.onclick=()=>beginEdit(p);node.append(edit,removeControl(p));
  const marker=L.marker([p.lat,p.lng],{title:p.species,alt:p.species,icon:L.divIcon({className:'field-dot',html:dot(swatch,'pin-dot'),iconSize:[25,25],iconAnchor:[12,12]})}).addTo(pinLayer).bindPopup(node);
  marker.on('popupopen',()=>{
   node.querySelector('.nearby-pins')?.remove();
@@ -1147,21 +1198,17 @@ function drawPin(p){
   if(nearby.length<2)return;
   const wrap=element('div'),list=element('ol');wrap.className='nearby-pins';list.className='nearby-list';
   wrap.append(element('p',nearby.length+' pins at or near this spot. Choose one to edit.'));
-  for(const {v,i} of nearby){const li=element('li');li.append(photoBtn('#'+(i+1)+' · '+v.species+(v.notes?' · '+v.notes.slice(0,42):''),()=>beginEdit(v)));list.append(li)}
+  for(const {v,i} of nearby){const li=element('li');li.append(photoBtn('#'+(i+1)+' · '+v.species+(v.notes?' · '+v.notes.slice(0,42):''),()=>beginEdit(v)),removeControl(v,'Remove pin #'+(i+1)));list.append(li)}
   wrap.append(list);node.append(wrap);
  });
 }
 function dropAt(lat,lng){
- const p={lat,lng,species:$('quick-type').value,tenure:'Unknown / not verified',recorded:new Date().toISOString()};
+ const p={lat,lng,species:$('quick-type').value,tenure:'Unknown / not verified',recorded:new Date().toISOString(),quick:true};
  if(!valid(p)||!store([...pins,p])){$('quick-status').textContent='Pin not saved. '+$('status').textContent;return}
- lastDrop=p;$('quick-undo').disabled=false;drawPin(p);logPage=0;renderLog();
+ drawPin(p);logPage=0;renderLog();syncMapButtons();showMapMessage('Pin saved.');
  $('quick-status').textContent='Saved '+p.species+' · '+pins.length+' total. Tap another spot or Stop dropping.';
 }
-$('quick-undo').onclick=()=>{
- if(lastDrop&&pins.includes(lastDrop)&&store(pins.filter(p=>p!==lastDrop))){
-  lastDrop=null;$('quick-undo').disabled=true;render();$('quick-status').textContent=dropping?'Last drop removed. Tap another spot to keep going.':'Last drop removed.';
- }
-};
+$('quick-undo').onclick=undoDrop;
 function render(){if(pinLayer){pinLayer.clearLayers();for(const p of pins)drawPin(p)}renderLog()}
 function renderLog(){
  $('log').replaceChildren();$('count').textContent=pins.length;
@@ -1177,15 +1224,7 @@ function renderLog(){
   if(map)actions.append(photoBtn(p.vertices?'Show area':'Show pin',()=>{stopDropping();if(p.vertices)map.fitBounds(L.latLngBounds(p.vertices),{padding:[20,20],maxZoom:23});else map.setView([p.lat,p.lng],16);$('map').scrollIntoView({block:'nearest'})}));
   actions.append(photoBtn(p.vertices?'Edit area details':'Edit pin',()=>beginEdit(p)));
   if(p.photos?.length){const list=element('ul');list.className='photos-list';photoList(list,p.photos,false);li.append(list)}
-  const remove=photoBtn('Remove',()=>{
-   if(confirm('Remove this field note and its attached local photos?')&&store(pins.filter(row=>row!==p))){
-    if(p===editing)endEdit();
-    if(p===lastDrop){lastDrop=null;$('quick-undo').disabled=true}
-    render();$('status').textContent='Observation removed.';
-    for(const photo of p.photos||[])if(!pins.some(row=>row.photos?.some(other=>other.id===photo.id)))photoOp('readwrite',s=>s.delete(photo.id)).catch(()=>{$('status').textContent='Observation removed, but attached photo storage could not be cleared.'});
-   }
-  });
-  actions.append(remove);li.append(actions);$('log').append(li);
+  actions.append(removeControl(p));li.append(actions);$('log').append(li);
  }
 }
 $('log-prev').onclick=()=>{logPage--;renderLog();$('log').scrollIntoView({block:'start'})};
@@ -1211,7 +1250,7 @@ function endEdit(){
  editing=null;$('lat').readOnly=$('lng').readOnly=false;fieldBtn.textContent='Save observation to this browser';$('edit-cancel').hidden=true;$('edit-notice').textContent='';
  for(const k of ['ref','notes','source'])$(k).value='';
 }
-$('edit-cancel').onclick=()=>{if(pendingPhotos.length){$('edit-notice').textContent='Remove the newly attached photos before cancelling, or save your changes.';return}endEdit();for(const k of ['lat','lng','workstream','species'])$(k).value='';$('tenure').selectedIndex=0;$('coord').textContent='Tap the map or enter coordinates below.';if(temp){temp.remove();temp=null}};
+$('edit-cancel').onclick=()=>{if(pendingPhotos.length){$('edit-notice').textContent='Remove the newly attached photos before cancelling, or save your changes.';return}endEdit();for(const k of ['lat','lng','workstream','species'])$(k).value='';$('tenure').selectedIndex=0;$('coord').textContent='Tap the map or enter coordinates below.';if(temp){temp.remove();temp=null}syncMapButtons();};
 $('field').onsubmit=e=>{
  e.preventDefault();if(addingPhotos||taking)return;
  const photos=[...(editing?.photos||[]),...pendingPhotos];
@@ -1220,13 +1259,12 @@ $('field').onsubmit=e=>{
  if(!valid(p))return;
  const old=editing;
  if(store(old?pins.map(row=>row===old?p:row):[...pins,p])){
-  if(lastDrop&&old===lastDrop){lastDrop=null;$('quick-undo').disabled=true}
   logPage=0;pendingPhotos.length=0;paintPending();shotStatus('');endEdit();
-  if(old)render();else{drawPin(p);renderLog()}$('status').textContent=old?'Pin updated locally.':'Field observation saved locally.';
+  if(old)render();else{drawPin(p);renderLog()}syncMapButtons();$('status').textContent=old?'Pin updated locally.':'Field observation saved locally.';
  }
 };
 
-function extract(p){return {lat:p.lat,lng:p.lng,tenure:p.tenure||'Unknown / not verified',species:p.species,ref:p.ref||'',notes:p.notes||'',source:p.source||'',workstream:p.workstream||'',recorded:p.recorded||'',...(p.vertices?{vertices:p.vertices.map(([lat,lng])=>[lat,lng])}:{}),...(p.photos?.length?{photos:p.photos.map(cleanPhoto)}:{})}}
+function extract(p){return {lat:p.lat,lng:p.lng,tenure:p.tenure||'Unknown / not verified',species:p.species,ref:p.ref||'',notes:p.notes||'',source:p.source||'',workstream:p.workstream||'',recorded:p.recorded||'',...(p.quick?{quick:true}:{}),...(p.vertices?{vertices:p.vertices.map(([lat,lng])=>[lat,lng])}:{}),...(p.photos?.length?{photos:p.photos.map(cleanPhoto)}:{})}}
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(pins.map(extract),null,2)],{type:'application/json'}));const a=element('a');a.href=url;a.download='upper-macleay-weed-log.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('copy').onclick=async()=>{if(!pins.length){$('status').textContent='No observations to copy.';return}const txt='Upper Macleay — Unverified field observations\n\n'+pins.map((p,i)=>(i+1)+'. '+p.species+(p.vertices?' · Area ('+p.vertices.length+' corners; outline in JSON)':'')+' | Possible tenure: '+p.tenure+' | '+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'\n'+[p.recorded,p.workstream,p.ref,p.source,p.notes,...(p.photos||[]).map(x=>x.name+' — '+photoDescription(x))].filter(Boolean).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(txt);$('status').textContent='Copied. Review before sharing.';$('copied').hidden=true}catch{$('copied').hidden=false;$('copied').value=txt;$('copied').focus();$('copied').select();$('status').textContent='Clipboard access unavailable. Copy from the selected text.'}};
 $('import').onclick=()=>$('file').click();
@@ -1373,5 +1411,5 @@ $('email-compose').onclick=()=>{
 };
 
 $('pin-mode').onchange=()=>{legend();render();if(areaDraft)areaUpdate()};
-for(let i=pendingPhotos.length-1;i>=0;i--)if(pins.some(row=>row.photos?.some(photo=>photo.id===pendingPhotos[i].id)))pendingPhotos.splice(i,1);paintPending();legend();render();areaUpdate();
+for(let i=pendingPhotos.length-1;i>=0;i--)if(pins.some(row=>row.photos?.some(photo=>photo.id===pendingPhotos[i].id)))pendingPhotos.splice(i,1);paintPending();legend();render();areaUpdate();setupMapButtons();
 </script></body></html>
