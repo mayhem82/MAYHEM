@@ -700,18 +700,18 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 -->
-<style>#handover-search{display:block;width:100%;padding:.7rem;margin:.3rem 0 .75rem;font:inherit}#handover-results li{margin-block:.5rem;overflow-wrap:anywhere}#handover-results details p{white-space:pre-wrap}.reference-row{margin-block:9px}.reference-row label{display:flex;align-items:center;gap:.5rem}.reference-chip{display:inline-block;flex:0 0 .75rem;height:.75rem;border-radius:.2rem}.reference-status{margin:.25rem 0 0 1.8rem}.reference-status:empty{display:none}.reference-popup{overflow-wrap:anywhere;max-height:52vh;overflow-y:auto}.reference-popup p{margin:.35rem 0}</style></head>
+<style>#handover-search{display:block;width:100%;padding:.7rem;margin:.3rem 0 .75rem;font:inherit}#handover-results li{margin-block:.5rem;overflow-wrap:anywhere}#handover-results details p{white-space:pre-wrap}.reference-row{margin-block:9px}.reference-row label{display:flex;align-items:center;gap:.5rem}.reference-chip{display:inline-block;flex:0 0 .75rem;height:.75rem;border-radius:.2rem}.reference-status{margin:.25rem 0 0 1.8rem}.reference-status:empty{display:none}.reference-popup{overflow-wrap:anywhere;max-height:52vh;overflow-y:auto}.reference-popup p{margin:.35rem 0}</style><style>#quick-type[hidden],#species[hidden],#camera-species[hidden],label[for$="-weed"][hidden]{display:none!important}</style></head>
 <body>
 <header><div class="tag">MAYHEM / FIELD TOOL</div><h1>Upper Macleay Land &amp; Biosecurity Mapper</h1><p class="muted">Non-landowner corridors and field weed observations · Kempsey Shire upper catchment</p><details class="guide"><summary>How to use this map</summary><ol>
 <li><strong>Find your spot.</strong> Tap a river bookmark or move and zoom the map. Blue lines show council boundaries; white dashes show localities. Gold marks the Kempsey–Armidale boundary. Map lines do not give permission to enter.</li>
-<li><strong>Drop pins quickly.</strong> Choose a pin type above the map, tap Drop pins, then tap each spot. Each tap saves a pin, even right next to another. Use +, −, or Close-up for fine placement; zooming in past the imagery limit enlarges the same picture. Tap Stop dropping when finished. Use Undo drop on the map to fix the last tap without stopping. To remove an older pin, finish dropping, tap the pin and choose Remove pin. Use Edit pin to add details or photos later.</li>
-<li><strong>Mark a whole patch.</strong> Choose the observation type and tap Draw area. Tap around the outside of the patch to add corners. The map estimates the size as you draw. Tap Save area to close and colour the outline. Use Undo corner if you tap the wrong spot. Tap a saved area to see its size again. This is a map estimate, not a survey.</li>
-<li><strong>Add or take a photo.</strong> In Record a field observation, tap Add photos for a picture already on your phone, or Open camera and allow camera and location. Choose the weed type, wait for “Location available”, then tap Take photo. The app saves the photo and drops its pin automatically. Without GPS it keeps the photo for a manual pin.</li>
+<li><strong>Drop pins quickly.</strong> Choose an observation category above the map. For Weeds, use the separate Weed type menu. Then tap Drop pins, then tap each spot. Each tap saves a pin, even right next to another. Use +, −, or Close-up for fine placement; zooming in past the imagery limit enlarges the same picture. Tap Stop dropping when finished. Use Undo drop on the map to fix the last tap without stopping. To remove an older pin, finish dropping, tap the pin and choose Remove pin. Use Edit pin to add details or photos later.</li>
+<li><strong>Mark a whole patch.</strong> Choose a category and tap Draw area. For Weeds, choose the weed type first. Tap around the outside of the patch to add corners. The map estimates the size as you draw. Tap Save area to close and colour the outline. Use Undo corner if you tap the wrong spot. Tap a saved area to see its size again. This is a map estimate, not a survey.</li>
+<li><strong>Add or take a photo.</strong> In Record a field observation, tap Add photos for a picture already on your phone, or Open camera and allow camera and location. Choose the observation category and, for Weeds, the weed type. Wait for “Location available”, then tap Take photo. The app saves the photo and drops its pin automatically. Without GPS it keeps the photo for a manual pin.</li>
 <li><strong>Set the pin.</strong> Tap Use GPS for pin under a photo to use its location, or tap the map yourself. If a photo has no GPS, the mapper will not guess where it was taken. If pins are on top of each other, stop dropping and tap one to see the nearby entries. For a manual observation, tell us what you saw and tap Save observation to this browser.</li>
 <li><strong>Keep a backup.</strong> In Field log, export JSON for your notes and photo coordinates. Download photos separately to keep the image files. Use Email field package to bundle the report, JSON and originals in one export. Before sharing, check which locations it reveals.</li>
 </ol></details></header>
 <main>
-<div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take weed photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Suspected weed</option><option value="tenure">Possible tenure</option></select><ul id="legend-items"></ul></section></div>
+<div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Suspected weed</option><option value="tenure">Possible tenure</option></select><ul id="legend-items"></ul></section></div>
 <section><h2>1. Upper river reaches</h2><div class="grid" id="reaches"></div></section>
 <section><h2>2. Map layers</h2><label>Base map<select id="base"><option value="imagery">NSW aerial imagery</option><option value="topo">NSW base map / roads</option><option value="street">OpenStreetMap (backup)</option><option value="none">None</option></select></label>
 <label><input type="checkbox" data-layer="cadastre" checked> Cadastre / Lot and Deposited Plan</label>
@@ -821,7 +821,21 @@ const keys={
 };
 function currentKey(p){const cat=Object.hasOwn(fieldCategories,p.species)?fieldCategories[p.species]:null;if(cat&&$('pin-mode').value==='species')return [p.species,'hsl('+Math.round(cat[0]*137.508%360)+' 77% 73%)',String(cat[0])];const mode=$('pin-mode').value,raw=p[mode]||'',name=raw.replace(/ \(Control Order\)| \(WoNS\)| \(Toxic\)$/g,'').replace(/^Multiple Priority Weeds$/,'Multiple suspected weeds').replace(/^Local Aboriginal Land Council \(LALC\)$/,'Local Aboriginal Land Council').replace(/^NPWS \/ State Forest Border$/,'National Parks and Wildlife Service / State Forest border');return keys[mode].find(([label])=>label===name)||keys[mode].at(-1)}
 function dot(key,cls='swatch'){const d=element('span',key[2]);d.className=cls;d.style.setProperty('--pin',key[1]);d.setAttribute('aria-hidden','true');return d}
-function legend(){const items=$('legend-items');items.replaceChildren();for(const key of keys[$('pin-mode').value]){const li=element('li');li.append(dot(key),element('span',key[0]));items.append(li)}if($('pin-mode').value==='species')for(const name of Object.keys(fieldCategories)){const li=element('li');li.append(dot(currentKey({species:name})),element('span',name));items.append(li)}}
+function legend(){
+ const items=$('legend-items');items.replaceChildren();
+ function row(key){const li=element('li');li.append(dot(key),element('span',key[0]));return li;}
+ if($('pin-mode').value!=='species'){for(const key of keys.tenure)items.append(row(key));return;}
+ for(const name of Object.keys(fieldCategories)){
+  const li=row(currentKey({species:name}));
+  if(name==='Weeds'){
+   const detail=element('details'),sub=element('ul');
+   detail.append(element('summary','Weed types'));
+   for(const key of keys.species)sub.append(row(key));
+   detail.append(sub);li.append(detail);
+  }
+  items.append(li);
+ }
+}
 function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
 Object.values(services).forEach(([title,url])=>{const link=element('a',title+' · '+url);link.href=url;const li=element('li');li.append(link);$('sources').append(li)});
 const draftKey='upper-macleay-photo-draft-v1';
@@ -977,7 +991,7 @@ $('camera-take').onclick=async()=>{
    }
   }else{
    await stagePhoto(file,{kind:'missing',capturedAt});
-   if(!editing)$('species').value=species;
+   if(!editing){$('species').value=species;syncCategory('species');}
    if(run===cameraRun)closeCamera();
    shotStatus('No recent GPS fix. Photo kept, but no pin was placed. Tap the map and save the observation manually.');
   }
@@ -1223,7 +1237,7 @@ for(const [id, tool] of [['quick-type',null],['camera-species','pin']]){
 }
 $('camera-species').value='Unidentified weed';
 $('quick-camera').onclick=()=>{
- const type=$('quick-type').value;$('camera-species').value=type==='General field observation'?'Unidentified weed':type;
+ const type=$('quick-type').value;$('camera-species').value=type==='General field observation'?'Unidentified weed':type;syncCategory('camera-species');
  stopDropping();$('photo-camera').scrollIntoView({block:'center'});
  if($('camera-box').hidden)$('photo-camera').click();
 };
@@ -1302,7 +1316,7 @@ function beginEdit(p){
  if(pendingPhotos.length||(editing&&editing!==p)){
   $('status').textContent='Save or clear the current form before opening another pin.';$('coord').scrollIntoView({block:'start'});return;
  }
- stopDropping();map?.closePopup();editing=p;select(p.lat,p.lng);setOption('species',p.species);setOption('tenure',p.tenure||'Unknown / not verified');
+ stopDropping();map?.closePopup();editing=p;select(p.lat,p.lng);setOption('species',p.species);syncCategory('species');setOption('tenure',p.tenure||'Unknown / not verified');
  for(const k of ['ref','notes','source','workstream'])$(k).value=p[k]||'';
  fieldBtn.textContent=p.vertices?'Save changes to area':'Save changes to pin';$('lat').readOnly=$('lng').readOnly=Boolean(p.vertices);$('edit-cancel').hidden=false;
  $('edit-notice').textContent='Editing an existing pin. Any new photos will be added to those already saved.';
@@ -1312,7 +1326,7 @@ function endEdit(){
  editing=null;$('lat').readOnly=$('lng').readOnly=false;fieldBtn.textContent='Save observation to this browser';$('edit-cancel').hidden=true;$('edit-notice').textContent='';
  for(const k of ['ref','notes','source'])$(k).value='';
 }
-$('edit-cancel').onclick=()=>{if(pendingPhotos.length){$('edit-notice').textContent='Remove the newly attached photos before cancelling, or save your changes.';return}endEdit();for(const k of ['lat','lng','workstream','species'])$(k).value='';$('tenure').selectedIndex=0;$('coord').textContent='Tap the map or enter coordinates below.';if(temp){temp.remove();temp=null}syncMapButtons();};
+$('edit-cancel').onclick=()=>{if(pendingPhotos.length){$('edit-notice').textContent='Remove the newly attached photos before cancelling, or save your changes.';return}endEdit();for(const k of ['lat','lng','workstream','species'])$(k).value='';syncCategory('species');$('tenure').selectedIndex=0;$('coord').textContent='Tap the map or enter coordinates below.';if(temp){temp.remove();temp=null}syncMapButtons();};
 $('field').onsubmit=e=>{
  if(!allows($('species').value,editing?.vertices?'area':'pin')){e.preventDefault();$('edit-notice').textContent=editing?.vertices?'This category uses pins only. Choose an area category.':'This category uses areas only. Use Draw area above the map.';return;}
 
@@ -1612,4 +1626,48 @@ $('email-compose').onclick=()=>{
 
 $('pin-mode').onchange=()=>{legend();render();if(areaDraft)areaUpdate()};
 for(let i=pendingPhotos.length-1;i>=0;i--)if(pins.some(row=>row.photos?.some(photo=>photo.id===pendingPhotos[i].id)))pendingPhotos.splice(i,1);paintPending();legend();render();areaUpdate();setupMapButtons();
+// Keep the saved observation type unchanged; separate the category from the weed choice on screen.
+const weedNames=['Unidentified weed','Tropical Soda Apple','Lantana','Groundsel Bush','Green Cestrum','Mother of Millions','Multiple suspected weeds'];
+const categoryInputs=new Map();
+function syncCategory(id){
+ const state=categoryInputs.get(id);if(!state)return;
+ const {model,category,weed,sub}=state,value=model.value;
+ const weedType=[...weed.options].some(o=>o.value===value);
+ if(weedType){category.value='Weeds';weed.value=value;}
+ else if([...category.options].some(o=>o.value===value))category.value=value;
+ else{const option=element('option',value||'Choose a category');option.value=value;category.append(option);category.value=value;}
+ weed.disabled=category.value!=='Weeds';sub.hidden=weed.disabled;
+}
+function mountCategories(id,caption){
+ const model=$(id),category=element('select'),label=element('label',caption),sub=element('label','Weed type'),weed=element('select');
+ category.id=id+'-category';label.htmlFor=category.id;
+ weed.id=id+'-weed';sub.htmlFor=weed.id;
+ function add(select,name,value=name){const o=element('option',name);o.value=value;select.append(o);}
+ if(id==='species'){add(category,'Choose a category','');category.required=true;model.required=false;}
+ for(const name of Object.keys(fieldCategories)){
+  if(id!=='camera-species'||allows(name,'pin'))add(category,name);
+ }
+ if(id!=='camera-species')add(category,'General (no category)','General field observation');
+ add(weed,'Weed type not specified','Weeds');
+ for(const name of weedNames)add(weed,name);
+ sub.append(weed);
+ const oldLabel=model.closest('label');
+ if(oldLabel)oldLabel.replaceWith(label,category,sub,model);
+ else{
+  const prior=document.querySelector('label[for="'+id+'"]');prior?.remove();
+  model.before(label,category,sub);
+ }
+ model.hidden=true;model.setAttribute('aria-hidden','true');model.tabIndex=-1;
+ categoryInputs.set(id,{model,category,weed,sub});
+ const update=()=>{
+  model.value=category.value==='Weeds'?weed.value:category.value;
+  sub.hidden=category.value!=='Weeds';weed.disabled=sub.hidden;
+  model.dispatchEvent(new Event('change',{bubbles:true}));
+ };
+ category.addEventListener('change',update);weed.addEventListener('change',update);
+ model.addEventListener('change',()=>syncCategory(id));syncCategory(id);
+}
+mountCategories('quick-type','Observation category');
+mountCategories('species','Observation category');
+mountCategories('camera-species','Observation category for this photo');
 </script><script src="./overlays-v1.js" defer></script><script src="./mapper-handover-v1.js" defer></script></body></html>
