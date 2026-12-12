@@ -1105,8 +1105,7 @@ const areaNumber=new Intl.NumberFormat('en-AU',{maximumSignificantDigits:2});
 function areaCaption(vertices){
  const m2=measuredAreaM2(vertices);
  if(m2===null)return 'Size unavailable: use a single outline with no crossing edges.';
- if(m2<1)return 'About '+areaNumber.format(m2)+' m²';
- return m2>=10000?'About '+areaNumber.format(m2/10000)+' ha':'About '+areaNumber.format(m2)+' m²';
+ return 'About '+areaNumber.format(m2)+' m²';
 }
 function areaUpdate(){
  const active=areaDraft!==null;
