@@ -33,7 +33,7 @@ function labelFor(r,open){
    L.popup({maxWidth:290}).setLatLng(r.coords).setContent(detail(r)).openOn(map);
   });
  }
- if(open){stopDropping();map.setView(r.coords,18,{animate:false});map.getContainer().scrollIntoView({block:'center'});marker.fire('click',{latlng:L.latLng(r.coords)});}
+ if(open){stopDropping();map.setView(r.coords,18,{animate:false});map.getContainer().scrollIntoView({block:'center'});L.popup({maxWidth:290}).setLatLng(r.coords).setContent(detail(r)).openOn(map);}
 }
 function draw(){
  const words=norm(search.value).split(' ').filter(Boolean), q=norm(search.value);
