@@ -711,7 +711,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <li><strong>Keep a backup.</strong> In Field log, export JSON for your notes and photo coordinates. Download photos separately to keep the image files. Use Email field package to bundle the report, JSON and originals in one export. Before sharing, check which locations it reveals.</li>
 </ol></details></header>
 <main>
-<div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Suspected weed</option><option value="tenure">Possible tenure</option></select><ul id="legend-items"></ul></section></div>
+<div class="mapwrap"><div id="quick-controls"><label for="quick-type">Choose an observation type</label><select id="quick-type"></select><div class="actions"><button type="button" class="primary" id="quick-start" aria-pressed="false">Drop pins</button><button type="button" id="quick-undo" disabled>Undo last drop</button><button type="button" id="quick-camera">Take photo</button><button type="button" id="area-draw" aria-pressed="false">Draw area</button></div><div id="area-tools" hidden><p id="area-hint" role="status"></p><div class="actions"><button type="button" class="primary" id="area-save" disabled>Save area</button><button type="button" id="area-undo" disabled>Undo corner</button><button type="button" id="area-cancel">Cancel area</button></div></div><p id="quick-status" class="muted" role="status">Choose a type, tap Drop pins, then tap every spot you want to mark.</p></div><div id="map" aria-label="Upper Macleay map"></div><div id="zoom-tools"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-close">Close-up</button><span class="muted" id="zoom-level" aria-live="polite"></span></div><p id="topnote">Tap the map to set a pin, then record what you observed. Bookmarks are approximate navigation points, not parcel or access determinations.</p><p id="mapstatus" aria-live="polite"></p><section class="legend" aria-label="Map pin legend"><label for="pin-mode">Colour pins by</label><select id="pin-mode"><option value="species">Observation category / weed type</option><option value="tenure">Possible tenure</option></select><p id="active-pin-category" role="status"></p><ul id="legend-items"></ul><details id="full-pin-key"><summary>Full colour key</summary><ul id="full-pin-key-items"></ul></details></section></div>
 <section><h2>1. Upper river reaches</h2><div class="grid" id="reaches"></div></section>
 <section><h2>2. Map layers</h2><label>Base map<select id="base"><option value="imagery">NSW aerial imagery</option><option value="topo">NSW base map / roads</option><option value="street">OpenStreetMap (backup)</option><option value="none">None</option></select></label>
 <label><input type="checkbox" data-layer="cadastre" checked> Cadastre / Lot and Deposited Plan</label>
@@ -821,10 +821,18 @@ const keys={
 };
 function currentKey(p){const cat=Object.hasOwn(fieldCategories,p.species)?fieldCategories[p.species]:null;if(cat&&$('pin-mode').value==='species')return [p.species,'hsl('+Math.round(cat[0]*137.508%360)+' 77% 73%)',String(cat[0])];const mode=$('pin-mode').value,raw=p[mode]||'',name=raw.replace(/ \(Control Order\)| \(WoNS\)| \(Toxic\)$/g,'').replace(/^Multiple Priority Weeds$/,'Multiple suspected weeds').replace(/^Local Aboriginal Land Council \(LALC\)$/,'Local Aboriginal Land Council').replace(/^NPWS \/ State Forest Border$/,'National Parks and Wildlife Service / State Forest border');return keys[mode].find(([label])=>label===name)||keys[mode].at(-1)}
 function dot(key,cls='swatch'){const d=element('span',key[2]);d.className=cls;d.style.setProperty('--pin',key[1]);d.setAttribute('aria-hidden','true');return d}
+const categoryInputs=new Map();
 function legend(){
- const items=$('legend-items');items.replaceChildren();
+ const items=$('legend-items'),full=$('full-pin-key-items'),mode=$('pin-mode').value;
+ const value=$('quick-type').value;
+ const category=categoryInputs.get('quick-type')?.category.value||value;
+ $('active-pin-category').textContent='Selected category: '+(category==='General field observation'?'General (no category)':category);
  function row(key){const li=element('li');li.append(dot(key),element('span',key[0]));return li;}
- if($('pin-mode').value!=='species'){for(const key of keys.tenure)items.append(row(key));return;}
+ const key=currentKey({species:value,tenure:'Unknown / not verified'});
+ const active=mode==='tenure'?'New pins: '+key[0]:value||key[0];
+ items.replaceChildren(row([active,key[1],key[2]]));
+ full.replaceChildren();
+ if(mode==='tenure'){for(const key of keys.tenure)full.append(row(key));return;}
  for(const name of Object.keys(fieldCategories)){
   const li=row(currentKey({species:name}));
   if(name==='Weeds'){
@@ -833,7 +841,7 @@ function legend(){
    for(const key of keys.species)sub.append(row(key));
    detail.append(sub);li.append(detail);
   }
-  items.append(li);
+  full.append(li);
  }
 }
 function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
@@ -1254,7 +1262,7 @@ $('quick-type').onchange=()=>{
  if(dropping){if(!allows(type,'pin'))stopDropping();else setDropMode(true);}
  if(areaDraft&&!allows(type,'area')){areaDraft=null;$('quick-status').textContent='This category uses pins only. Unsaved outline cancelled.';}
  areaUpdate();
- $('quick-camera').disabled=!allows(type,'pin');
+ $('quick-camera').disabled=!allows(type,'pin');legend();
 };
 $('quick-start').onclick=()=>setDropMode(!dropping);
 function drawPin(p){
@@ -1628,7 +1636,7 @@ $('pin-mode').onchange=()=>{legend();render();if(areaDraft)areaUpdate()};
 for(let i=pendingPhotos.length-1;i>=0;i--)if(pins.some(row=>row.photos?.some(photo=>photo.id===pendingPhotos[i].id)))pendingPhotos.splice(i,1);paintPending();legend();render();areaUpdate();setupMapButtons();
 // Keep the saved observation type unchanged; separate the category from the weed choice on screen.
 const weedNames=['Unidentified weed','Tropical Soda Apple','Lantana','Groundsel Bush','Green Cestrum','Mother of Millions','Multiple suspected weeds'];
-const categoryInputs=new Map();
+
 function syncCategory(id){
  const state=categoryInputs.get(id);if(!state)return;
  const {model,category,weed,sub}=state,value=model.value;
@@ -1669,5 +1677,5 @@ function mountCategories(id,caption){
 }
 mountCategories('quick-type','Observation category');
 mountCategories('species','Observation category');
-mountCategories('camera-species','Observation category for this photo');
+mountCategories('camera-species','Observation category for this photo');legend();
 </script><script src="./overlays-v1.js" defer></script><script src="./mapper-handover-v1.js" defer></script></body></html>
