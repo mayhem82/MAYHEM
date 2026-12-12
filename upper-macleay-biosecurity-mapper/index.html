@@ -742,9 +742,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <button type="button" id="email-prepare">Prepare package</button>
 <p id="email-status" role="status"></p>
 <div id="email-ready" hidden><ol id="email-files"></ol>
-<p class="muted">On Android, tap Share / Email and choose Gmail or another mail app. Address it to yourself and review it before sending. If file sharing is unavailable, download the part and attach it yourself.</p>
+<p class="muted">On Android, tap Share / Email and choose Gmail or another mail app. Use Copy email address to paste your address into the To field, then review before sending. If file sharing is unavailable, download the part and attach it yourself.</p>
 <label for="email-recipient">Your email (optional, for a blank draft)</label><input id="email-recipient" type="email" autocomplete="email" placeholder="Your email address">
-<button type="button" id="email-compose">Open draft without attachment</button></div>
+<div class="actions"><button type="button" id="email-copy-address">Copy email address</button><button type="button" id="email-compose">Open addressed draft without attachment</button></div></div>
 </details>
 <input id="file" type="file" accept=".json,application/json" hidden><textarea id="copied" readonly hidden aria-label="Text to copy manually" rows="6"></textarea></section>
 </main>
@@ -1342,6 +1342,27 @@ $('email-prepare').onclick=async()=>{
   showEmailParts(files,missing);
  }catch{$('email-status').textContent='Could not build the package. Your log and photos are unchanged. You can still export JSON and download photos separately.';}
  finally{button.disabled=false;}
+};
+const emailAddressField=$('email-recipient'),addressKey='upper-macleay-local-email-recipient';
+function loadEmailAddress(){try{
+ emailAddressField.value=localStorage.getItem(addressKey)||'';
+ if(location.hash.startsWith('#email-to=')){
+  const address=new URLSearchParams(location.hash.slice(1)).get('email-to')||'';
+  history.replaceState(null,'',location.pathname+location.search);
+  const previous=emailAddressField.value;
+  emailAddressField.value=address;
+  if(address&&address.length<=254&&emailAddressField.validity.valid)localStorage.setItem(addressKey,address);
+  else emailAddressField.value=previous;
+  $('email-export').open=true;
+  $('email-status').textContent='Email address set for this browser. Prepare a package to continue.';
+ }
+}catch{}}
+loadEmailAddress();window.addEventListener('hashchange',loadEmailAddress);
+$('email-copy-address').onclick=async()=>{
+ if(!emailAddressField.value){emailAddressField.focus();$('email-status').textContent='Enter your email address first.';return}
+ if(!emailAddressField.reportValidity())return;
+ try{await navigator.clipboard.writeText(emailAddressField.value.trim());$('email-status').textContent='Email address copied. Paste it into the To field in your mail app.'}
+ catch{emailAddressField.focus();emailAddressField.select();$('email-status').textContent='Select and copy the address from the email field.'}
 };
 $('email-compose').onclick=()=>{
  const to=$('email-recipient');if(to.value&&!to.reportValidity())return;
